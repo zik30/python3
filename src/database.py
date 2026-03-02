@@ -40,9 +40,24 @@ class Database:
             )
             con.commit()
 
-    def delete_todo(self, todo_id):
+    def delete_todo(self, todo_id: int):
         with sqlite3.connect(self.path) as con:
             con.execute(
                 'DELETE FROM todos WHERE id=(?)',
                 (todo_id,)
             )
+
+    def edit_todo(self, todo_id: int, task: str, category: str):
+        with sqlite3.connect(self.path) as con:
+            con.execute(
+                '''UPDATE todos SET task=?, category=? WHERE id=?''',
+                (task, category, todo_id)
+            )
+
+    def get_todo(self, todo_id: int):
+        with sqlite3.connect(self.path) as con:
+            cursor = con.cursor()
+            result = cursor.execute(
+                'SELECT * FROM todos WHERE id=(?)', (todo_id,)
+            )
+            return result.fetchone()
